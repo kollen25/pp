@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Личный кабинет — СМК РЕСО-Мед</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    
+    <!-- Шрифты -->
+    <link href="https://fonts.googleapis.com/css?family=Roboto+Slab:400,300,100,700&subset=cyrillic" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css?family=Source+Sans+Pro:300,400,600,700,300italic,400italic,600italic&subset=cyrillic" rel="stylesheet">
+
+    <!-- Стили формы регистрации/авторизации -->
+    <style>
+        body {
+            font-family: 'Source Sans Pro', sans-serif;
+            margin: 0; padding: 20px;
+            background-color: #f5f6f8;
+            color: #333;
+        }
+        .container { max-width: 900px; margin: 0 auto; background: #fff; padding: 30px; border: 1px solid #e3e3e4; box-shadow: inset 0px 0px 10px 0px rgba(224,224,224,0.33); }
+        
+        h1 { text-align: center; color: #00935f; font-size: 28px; margin-bottom: 30px; }
+        .alert-info { background-color: #fff3cd; border-left: 5px solid #ffeeba; padding: 15px; margin-bottom: 30px; font-size: 14px; line-height: 1.5; }
+        
+        /* Вкладки переключения */
+        .tab-switcher { display: flex; border-bottom: 1px solid #e3e3e4; margin-bottom: 30px; }
+        .tab-switcher button {
+            flex: 1; padding: 12px; border: none; background: transparent; cursor: pointer; font-size: 16px; color: #777;
+        }
+        .tab-switcher button.active {
+            color: #00935f; border-bottom: 2px solid #00935f;
+        }
+
+        .step-block { margin-bottom: 30px; position: relative; padding-left: 40px; }
+        .step-number { 
+            position: absolute; left: 0; top: 0; width: 30px; height: 30px; 
+            background: #00935f; color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; 
+            font-weight: bold; font-size: 14px;
+        }
+        .step-title { font-weight: bold; font-size: 18px; margin-bottom: 15px; color: #000; }
+        
+        .form-row { display: flex; gap: 15px; margin-bottom: 15px; }
+        .form-group { flex: 1; }
+        label { display: block; margin-bottom: 5px; font-size: 14px; color: #555; }
+        input[type="text"], input[type="tel"], input[type="email"], input[type="password"], select, textarea {
+            width: 100%;
+            padding: 8px 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 14px;
+            box-sizing: border-box;
+        }
+        textarea { min-height: 100px; resize: vertical; }
+        
+        /* Чекбоксы */
+        .consent-group { background: #f9f9f9; padding: 15px; border-radius: 4px; margin-top: 20px; }
+        .consent-group input[type="checkbox"] { margin-right: 8px; }
+        
+        /* Кнопки */
+        .btn-group { display: flex; gap: 10px; margin-top: 30px; }
+        .btn-primary { 
+            background-color: #00935f !important; border-color: #00935f !important; color: white !important; 
+            padding: 10px 20px; border-radius: 4px; cursor: pointer; font-size: 14px; border: none; flex-grow: 1; 
+        }
+        .btn-secondary { 
+            background-color: transparent !important; border: 1px solid #00935f !important; color: #00935f !important; 
+            padding: 10px 20px; border-radius: 4px; cursor: pointer; font-size: 14px; flex-grow: 1; 
+        }
+        .btn-secondary:hover { background-color: #e6f7ef !important; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Личный кабинет</h1>
+    <div class="alert-info">
+        Войдите в систему или зарегистрируйтесь для подачи жалобы и отслеживания статуса обращения.
+    </div>
+
+    <!-- Переключатель вкладок -->
+    <div class="tab-switcher">
+        <button id="loginTab" class="active">Войти</button>
+        <button id="registerTab">Регистрация</button>
+    </div>
+
+    <!-- Форма входа -->
+    <form id="loginForm" style="display: block;">
+        <div class="step-block">
+            <div class="step-number">1</div>
+            <div class="step-title">Авторизация</div>
+            
+            <div class="form-group">
+                <label for="login_email">Электронная почта *</label>
+                <input type="email" id="login_email" name="email" required placeholder="example@mail.ru">
+            </div>
+            <div class="form-group">
+                <label for="login_password">Пароль *</label>
+                <input type="password" id="login_password" name="password" required placeholder="••••••••">
+            </div>
+            
+            <div class="btn-group">
+                <button type="submit" class="btn-primary">Войти</button>
+                <button type="button" class="btn-secondary" onclick="showRegister()">Зарегистрироваться</button>
+            </div>
+        </div>
+    </form>
+
+    <!-- Форма регистрации -->
+    <form id="registerForm" style="display: none;">
+        <div class="step-block">
+            <div class="step-number">1</div>
+            <div class="step-title">Личные данные</div>
+            
+            <div class="form-row">
+                <div class="form-group"><label for="surname">Фамилия *</label><input type="text" id="surname" name="surname" required></div>
+                <div class="form-group"><label for="name">Имя *</label><input type="text" id="name" name="name" required></div>
+                <div class="form-group"><label for="patronymic">Отчество</label><input type="text" id="patronymic" name="patronymic"></div>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group"><label for="phone">Телефон *</label><input type="tel" id="phone" name="phone" placeholder="+7 (___) ___-__-__" required></div>
+                <div class="form-group"><label for="email">Электронная почта *</label><input type="email" id="email" name="email" required></div>
+            </div>
+        </div>
+
+        <div class="step-block">
+            <div class="step-number">2</div>
+            <div class="step-title">Пароль</div>
+            
+            <div class="form-group">
+                <label for="password">Пароль *</label>
+                <input type="password" id="password" name="password" required minlength="6" placeholder="минимум 6 символов">
+            </div>
+            <div class="form-group">
+                <label for="confirm">Повторите пароль *</label>
+                <input type="password" id="confirm" name="confirm" required minlength="6" placeholder="повторите пароль">
+            </div>
+        </div>
+
+        <div class="step-block">
+            <div class="step-number">3</div>
+            <div class="step-title">Согласия</div>
+            
+            <div class="consent-group">
+                <label><input type="checkbox" id="consent_pd" required> Даю согласие на обработку персональных данных в соответствии с Федеральным законом № 152-ФЗ.</label><br>
+                <label><input type="checkbox" id="consent_terms" required> Подтверждаю достоверность указанных сведений и отсутствие неуважительных выражений в тексте обращения.</label>
+            </div>
+        </div>
+
+        <div class="btn-group">
+            <button type="submit" class="btn-primary">Зарегистрироваться</button>
+            <button type="button" class="btn-secondary" onclick="showLogin()">Уже есть аккаунт?</button>
+        </div>
+    </form>
+</div>
+
+<script>
+// Переключение вкладок
+function showLogin() {
+    document.getElementById('loginForm').style.display = 'block';
+    document.getElementById('registerForm').style.display = 'none';
+    document.getElementById('loginTab').classList.add('active');
+    document.getElementById('registerTab').classList.remove('active');
+}
+function showRegister() {
+    document.getElementById('registerForm').style.display = 'block';
+    document.getElementById('loginForm').style.display = 'none';
+    document.getElementById('registerTab').classList.add('active');
+    document.getElementById('loginTab').classList.remove('active');
+}
+
+// Валидация совпадения паролей при регистрации
+document.getElementById('registerForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const pass = document.getElementById('password').value;
+    const confirm = document.getElementById('confirm').value;
+    if (pass !== confirm) {
+        alert('Пароли не совпадают!');
+        return;
+    }
+
+    const formData = new FormData(e.target);
+    const data = Object.fromEntries(formData.entries());
+
+    try {
+        const response = await fetch('/api/register', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data)
+        });
+        const result = await response.json();
+        if (result.message === 'Регистрация успешна!') {
+            alert('Регистрация прошла успешно! Теперь войдите.');
+            showLogin();
+        } else {
+            alert(result.message || 'Ошибка регистрации');
+        }
+    } catch (err) {
+        console.error(err);
+        alert('Ошибка сети');
+    }
+});
+
+// Авторизация
+document.getElementById('loginForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const formData = new FormData(e.target);
+    const data = Object.fromEntries(formData.entries());
+
+    try {
+        const response = await fetch('/api/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data),
+            credentials: 'include' // Важно для передачи кук!
+        });
+        const result = await response.json();
+        if (result.message === 'Вход выполнен успешно') {
+            window.location.href = '/'; // Перенаправляем на главную страницу
+        } else {
+            alert(result.message || 'Ошибка входа');
+        }
+    } catch (err) {
+        console.error(err);
+        alert('Ошибка сети');
+    }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>СМК РЕСО-Мед</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    
+    <!-- Шрифты -->
+    <link href="https://fonts.googleapis.com/css?family=Roboto+Slab:400,300,100,700&subset=cyrillic" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css?family=Source+Sans+Pro:300,400,600,700,300italic,400italic,600italic&subset=cyrillic" rel="stylesheet">
+
+    <!-- Стили современного меню -->
+    <style>
+        body {
+            font-family: 'Source Sans Pro', sans-serif;
+            margin: 0; padding: 0;
+            background-color: #f5f6f8;
+            color: #333;
+        }
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 15px; }
+        
+        /* --- Верхняя шапка --- */
+        .top-header {
+            background-color: #fff;
+            border-bottom: 1px solid #e3e3e4;
+            padding: 10px 0;
+        }
+        .top-header .logo-block img {
+            height: 60px;
+            width: auto;
+            display: block;
+            margin: 0 auto;
+            border: 1px solid #ccc;
+        }
+        .top-header .phone-block {
+            text-align: right;
+            font-size: 16px;
+            line-height: 1.4;
+        }
+        .top-header .phone-block a.phone {
+            font-weight: bold;
+            font-size: 18px;
+            color: #00935f;
+            text-decoration: none;
+        }
+        .top-header .phone-block span {
+            color: #777;
+            display: block;
+        }
+        .top-header .phone-block svg {
+            width: 40px; height: 40px;
+            vertical-align: middle;
+            fill: #00935f;
+        }
+
+        /* --- Главное меню (верхнее) --- */
+        .main-nav-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #e3e3e4;
+        }
+        .main-nav-top .region-select {
+            color: #00935f;
+            font-weight: 500;
+            cursor: pointer;
+        }
+        .main-nav-top .region-select::after {
+            content: ' ▼';
+            font-size: 10px;
+        }
+        .main-nav-top ul.nav-links {
+            list-style: none;
+            display: flex;
+            gap: 30px;
+            margin: 0; padding: 0;
+        }
+        .main-nav-top ul.nav-links li a {
+            text-decoration: none;
+            color: #333;
+            font-weight: 500;
+        }
+        
+        /* Кнопка мобильного меню */
+        .menu-toggle {
+            display: none;
+            cursor: pointer;
+            width: 30px;
+            height: 20px;
+            position: relative;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .menu-toggle span {
+            display: block;
+            width: 100%;
+            height: 3px;
+            background: #00935f;
+            border-radius: 2px;
+        }
+
+        /* Мобильное меню (активное состояние) */
+        .nav-links.active {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background-color: white;
+            padding: 20px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            z-index: 1000;
+        }
+
+        /* Показываем кнопку меню на мобильных устройствах */
+        @media (max-width: 768px) {
+            .menu-toggle {
+                display: flex !important;
+            }
+            .nav-links {
+                display: none;
+                position: static;
+                flex-direction: column;
+                width: 100%;
+                background: white;
+                padding: 0;
+                box-shadow: none;
+            }
+            .nav-links.active {
+                display: flex;
+            }
+        }
+
+        /* --- Нижнее меню (второе) --- */
+        .sub-nav {
+            background-color: #fff;
+            border-bottom: 1px solid #e3e3e4;
+            padding: 10px 0;
+        }
+        .sub-nav ul {
+            list-style: none;
+            display: flex;
+            justify-content: space-between;
+            margin: 0; padding: 0;
+        }
+        .sub-nav ul li a {
+            text-decoration: none;
+            color: #555;
+            font-size: 14px;
+            transition: color 0.3s;
+        }
+        .sub-nav ul li a:hover {
+            color: #00935f;
+        }
+        .search-icon {
+            cursor: pointer;
+            color: #777;
+            font-size: 20px;
+        }
+
+        /* --- Форма жалобы --- */
+        .complaint-form-container {
+            max-width: 800px;
+            margin: 40px auto;
+            padding: 20px;
+            background: #fff;
+            border: 1px solid #e3e3e4;
+            box-shadow: inset 0px 0px 10px 0px rgba(224,224,224,0.33);
+        }
+        .complaint-form-container h1 {
+            text-align: center;
+            color: #00935f;
+            font-size: 28px;
+            margin-bottom: 30px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: normal;
+            color: #333;
+        }
+        input[type="text"] {
+            width: 100%;
+            padding: 8px 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 14px;
+            box-sizing: border-box;
+        }
+        .btn-primary {
+            background-color: #00935f !important;
+            border-color: #00935f !important;
+            color: white !important;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            border: none;
+        }
+        .btn-primary:hover { opacity: 0.9; }
+        /* --- Баннер программы лояльности --- */
+.loyalty-banner {
+    background: linear-gradient(135deg, #f5f6f8 0%, #e9e7ff 100%);
+    padding: 40px 0;
+    margin-top: 40px;
+    border-top: 1px solid #e3e3e4;
+}
+
+.loyalty-content {
+    display: flex;
+    align-items: center;
+    gap: 40px;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.loyalty-text h2 {
+    color: #00935f;
+    font-size: 32px;
+    margin-bottom: 20px;
+    line-height: 1.2;
+}
+
+
+
+
+.loyalty-image img {
+    max-width: 500px;
+    width: 100%;
+    height: auto;
+    border-radius: 8px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+
+
+
+
+/* Адаптивность */
+@media (max-width: 768px) {
+    .loyalty-content {
+        flex-direction: column;
+        text-align: center;
+    }
+    
+    .loyalty-image img {
+        max-width: 100%;
+    }
+}
+    </style>
+</head>
+<body style="overflow-x: hidden; width: 98%;">
+<!-- Шапка сайта -->
+<div class="top-header">
+    <div class="container">
+        <div class="logo-block">
+            <a href="/">
+                <img src="/images/l.png" style="height: 60px; width: auto; display: block; margin: 0 auto; border: 1px solid #ccc;">
+            </a>
+        </div>
+        <div class="phone-block">
+            <a href="tel:88002009204" class="phone">8 800 200-92-04</a>
+            <span>БЕСПЛАТНО И КРУГЛОСУТОЧНО</span>
+            <a href="tel:*208"><svg viewBox="0 0 24 24"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1"/></svg></a>
+        </div>
+    </div>
+</div>
+
+<!-- Главное верхнее меню -->
+<nav class="main-nav-top">
+    <div class="container">
+        <div class="region-select">Пермский край</div>
+        <ul class="nav-links">
+            <li><a href="/police_omc/where_get_policy_omc/">Офисы</a></li>
+            <li><a href="#">О компании</a></li>
+        </ul>
+        <!-- Кнопка мобильного меню -->
+        <div class="menu-toggle">
+            <span></span><span></span><span></span>
+        </div>
+    </div>
+</nav>
+
+<!-- Нижнее меню -->
+<nav class="sub-nav">
+    <div class="container">
+        <ul>
+            <li><a href="/police_omc/how_to_get_policy_omc/">Как оформить полис</a></li>
+            <li><a href="/police_omc/elektronnaya_zayavka/">Онлайн заявка на полис</a></li>
+            <li><a href="/feedback/get/">Скачать выписку о полисе</a></li>
+            <li><a href="/feedback/get/">Подать обращение</a></li>
+            <li class="menu-item-complaint"><a href="complaint.html"><span>Подать жалобу</span></a></li>
+            <li class="search-icon">🔍</li>
+        </ul>
+    </div>
+</nav>
+
+<!-- Кнопка выхода из аккаунта -->
+<div id="logoutBtn" style="
+    position: fixed;
+    top: 10px;
+    right: 10px;
+    background-color: #00935f;
+    color: white;
+    padding: 8px 15px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 14px;
+    z-index: 1000;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+">Выйти</div>
+
+<!-- Баннер программы лояльности -->
+<div class="loyalty-banner">
+    <div class="container">
+        <div class="loyalty-content">
+            <div class="loyalty-text">
+               
+            </div>
+            <div class="loyalty-image">
+                <img src="/images/s.png">
+            </div>
+        </div>
+        <!-- Индикаторы слайдера -->
+        <div class="slider-indicators">
+            <span class="active"></span><span></span><span></span><span></span>
+        </div>
+    </div>
+</div>
+<script>
+// Функция для получения куки
+function getCookie(name) {
+    const value = `; ${document.cookie}`;
+    const parts = value.split(`; ${name}=`);
+    if (parts.length === 2) return parts.pop().split(';').shift();
+}
+
+const logoutBtn = document.getElementById('logoutBtn');
+if (logoutBtn) {
+    logoutBtn.onclick = async () => {
+        try {
+            const response = await fetch('/api/logout', {
+                method: 'POST',
+                credentials: 'include'
+            });
+            
+            if (response.ok) {
+                alert('Вы успешно вышли из системы');
+                window.location.href = '/auth';
+            } else {
+                alert('Ошибка при выходе');
+            }
+        } catch (err) {
+            console.error(err);
+            alert('Ошибка сети');
+        }
+    };
+}
+
+// Мобильное меню
+const menuToggle = document.querySelector('.menu-toggle');
+const navLinks = document.querySelector('.nav-links');
+
+if (menuToggle && navLinks) {
+    menuToggle.addEventListener('click', function() {
+        navLinks.classList.toggle('active');
+    });
+}
+</script>
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/2.1.4/jquery.min.js"></script>
+</body>
+</html>
