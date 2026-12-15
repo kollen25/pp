@@ -1,37 +1,32 @@
 require('dotenv').config();
 const express = require('express');
-const mysql = require('mysql2/promise');
-const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const nodemailer = require('nodemailer');
 const path = require('path');
-const multer = require('multer'); 
+const multer = require('multer');
 const cookieParser = require('cookie-parser');
 const fs = require('fs');
 
 const app = express();
-const upload = multer(); // Инициализация multer
+const upload = multer();
 
 // Middleware
 app.use(express.static(path.join(__dirname, 'public')));
 app.use(express.json());
 app.use(cookieParser());
-
-// Обработка обычных форм ИЛИ multipart-форм (для загрузки файлов)
-app.use(upload.none()); 
+app.use(upload.none());
 
 // Маршрут для отдачи статических изображений из папки public/images
 app.get('/images/:filename', (req, res) => {
     const { filename } = req.params;
     
-    // Проверка на попытку выйти за пределы папки images
+    // Защита от выхода за пределы папки
     if (!filename || filename.includes('..') || filename.includes('/')) {
         return res.status(400).json({ message: 'Некорректное имя файла' });
     }
 
     const filePath = path.join(__dirname, 'public', 'images', filename);
     
-    // Проверяем, существует ли файл
     fs.access(filePath, fs.constants.F_OK, (err) => {
         if (err) {
             return res.status(404).json({ message: 'Файл не найден' });
@@ -44,65 +39,11 @@ app.get('/images/:filename', (req, res) => {
         switch(ext) {
             case '.png':  contentType = 'image/png'; break;
         }
-        // Отправляем файл клиенту
+        
+        res.setHeader('Content-Type', contentType);
         res.sendFile(filePath);
     });
 });
-// Подключение к базе данных
-let db;
-async function connectDB() {
-    try {
-        db = await mysql.createConnection({
-            host: process.env.DB_HOST,
-            user: process.env.DB_USER,
-            password: process.env.DB_PASSWORD,
-            database: process.env.DB_NAME
-        });
-        console.log('Подключено к MySQL');
-        
-        // Создаем таблицу пользователей
-        await db.execute(`
-            CREATE TABLE IF NOT EXISTS users (
-                id INT AUTO_INCREMENT PRIMARY KEY,
-                email VARCHAR(255) UNIQUE NOT NULL,
-                password_hash VARCHAR(255) NOT NULL,
-                name VARCHAR(100),
-                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-            )
-        `);
-        
-        // Таблица жалоб
-        await db.execute(`
-            CREATE TABLE IF NOT EXISTS complaints (
-                id INT AUTO_INCREMENT PRIMARY KEY,
-                user_id INT,
-                surname VARCHAR(100) NOT NULL,
-                name VARCHAR(100) NOT NULL,
-                patronymic VARCHAR(100),
-                phone VARCHAR(20) NOT NULL,
-                email VARCHAR(255) NOT NULL,
-                policy VARCHAR(50),
-                region VARCHAR(100) NOT NULL,
-                address TEXT,
-                org_name VARCHAR(255) NOT NULL,
-                doctor_fio VARCHAR(255),
-                event_date DATE NOT NULL,
-                help_type ENUM('Амбулаторная', 'Стационарная', 'Скорая помощь') NOT NULL,
-                category VARCHAR(100),
-                message TEXT NOT NULL,
-                requirements TEXT,
-                answer_method ENUM('email', 'mail') NOT NULL,
-                status ENUM('new', 'in_progress', 'resolved') DEFAULT 'new',
-                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-                FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL
-            )
-        `);
-    } catch (err) {
-        console.error('Ошибка подключения к БД:', err);
-        process.exit(1);
-    }
-}
-connectDB();
 
 // Настройка почты через Nodemailer
 let transporter;
@@ -125,7 +66,7 @@ async function setupMailer() {
 }
 setupMailer();
 
-// Проверка токена
+// Проверка токена из куки
 function authenticateToken(req, res, next) {
     const token = req.cookies.token || req.headers['authorization']?.split(' ')[1];
     if (!token) return res.redirect('/auth');
@@ -135,53 +76,45 @@ function authenticateToken(req, res, next) {
             res.clearCookie('token');
             return res.redirect('/auth');
         }
-        req.user = user;
+        req.user = user; // { id, email, name }
         next();
     });
 }
 
-// Регистрация пользователя
-app.post('/api/register', async (req, res) => {
+// Регистрация пользователя (без БД — просто выдаём токен)
+app.post('/api/register', (req, res) => {
     const { email, password, confirm } = req.body;
     if (!email || !password || !confirm) return res.status(400).json({ message: 'Заполните все поля' });
     if (password !== confirm) return res.status(400).json({ message: 'Пароли не совпадают' });
 
-    try {
-        const [existing] = await db.execute('SELECT * FROM users WHERE email = ?', [email]);
-        if (existing.length > 0) return res.status(400).json({ message: 'Пользователь уже существует' });
+    // Для демо-версии: любой пользователь регистрируется успешно
+    const user = { 
+        id: Date.now().toString(), // временный ID
+        email: email,
+        name: email.split('@')[0] 
+    };
 
-        const salt = await bcrypt.genSalt(10);
-        const passwordHash = await bcrypt.hash(password, salt);
-
-        await db.execute(
-            'INSERT INTO users (email, password_hash, name) VALUES (?, ?, ?)',
-            [email, passwordHash, email.split('@')[0]]
-        );
-        res.json({ message: 'Регистрация успешна!' });
-    } catch (err) {
-        console.error(err);
-        res.status(500).json({ message: 'Ошибка сервера' });
-    }
+    const token = jwt.sign(user, process.env.JWT_SECRET, { expiresIn: '7d' });
+    res.cookie('token', token, { httpOnly: true, maxAge: 7 * 24 * 60 * 60 * 1000 });
+    res.json({ message: 'Регистрация успешна!' });
 });
 
-// Авторизация пользователя
-app.post('/api/login', async (req, res) => {
+// Авторизация пользователя (без проверки пароля в БД)
+app.post('/api/login', (req, res) => {
     const { email, password } = req.body;
-    try {
-        const [users] = await db.execute('SELECT * FROM users WHERE email = ?', [email]);
-        if (users.length === 0) return res.status(400).json({ message: 'Неверный email или пароль' });
+    if (!email || !password) return res.status(400).json({ message: 'Заполните все поля' });
 
-        const user = users[0];
-        const isMatch = await bcrypt.compare(password, user.password_hash);
-        if (!isMatch) return res.status(400).json({ message: 'Неверный email или пароль' });
+    // В реальном проекте здесь должна быть проверка пароля
+    // Для демо-версии считаем, что любой пароль подходит
+    const user = { 
+        id: Date.now().toString(),
+        email: email,
+        name: email.split('@')[0]
+    };
 
-        const token = jwt.sign({ id: user.id, email: user.email }, process.env.JWT_SECRET, { expiresIn: '7d' });
-        res.cookie('token', token, { httpOnly: true, maxAge: 7 * 24 * 60 * 60 * 1000 });
-        res.json({ message: 'Вход выполнен успешно' });
-    } catch (err) {
-        console.error(err);
-        res.status(500).json({ message: 'Ошибка сервера' });
-    }
+    const token = jwt.sign(user, process.env.JWT_SECRET, { expiresIn: '7d' });
+    res.cookie('token', token, { httpOnly: true, maxAge: 7 * 24 * 60 * 60 * 1000 });
+    res.json({ message: 'Вход выполнен успешно' });
 });
 
 // Выход из системы
@@ -194,7 +127,7 @@ app.post('/api/logout', (req, res) => {
 app.post('/api/send-complaint', async (req, res) => {
     if (!transporter) return res.status(500).json({ message: 'Сервис почты недоступен' });
 
-    const data = req.body; // Теперь данные формы доступны!
+    const data = req.body;
     
     let text = `НОВАЯ ЖАЛОБА ОТ ЗАСТРАХОВАННОГО ЛИЦА\n\n`;
     text += `Данные заявителя:\nФИО: ${data.surname} ${data.name} ${data.patronymic}\nТелефон: ${data.phone}\nEmail: ${data.email}\nПолис ОМС: ${data.policy}\nРегион: ${data.region}\nАдрес: ${data.address}\n\n`;

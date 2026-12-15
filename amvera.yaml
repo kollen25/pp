@@ -1,0 +1,11 @@
+version: '1'
+
+runtime: nodejs
+node_version: '18' # или '20', какая версия вам нужна
+
+build:
+  command: npm install
+
+start:
+  command: npm start
+  port: $PORT
