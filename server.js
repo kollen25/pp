@@ -38,6 +38,10 @@ app.get('/images/:filename', (req, res) => {
         
         switch(ext) {
             case '.png':  contentType = 'image/png'; break;
+            case '.jpg':
+            case '.jpeg': contentType = 'image/jpeg'; break;
+            case '.gif':  contentType = 'image/gif'; break;
+            case '.svg':  contentType = 'image/svg+xml'; break;
         }
         
         res.setHeader('Content-Type', contentType);
@@ -96,7 +100,12 @@ app.post('/api/register', (req, res) => {
 
     const token = jwt.sign(user, process.env.JWT_SECRET, { expiresIn: '7d' });
     res.cookie('token', token, { httpOnly: true, maxAge: 7 * 24 * 60 * 60 * 1000 });
-    res.json({ message: 'Регистрация успешна!' });
+    
+    // Возвращаем и сообщение, и данные пользователя
+    res.json({ 
+        message: 'Регистрация успешна!', 
+        user: user 
+    });
 });
 
 // Авторизация пользователя (без проверки пароля в БД)
@@ -114,7 +123,11 @@ app.post('/api/login', (req, res) => {
 
     const token = jwt.sign(user, process.env.JWT_SECRET, { expiresIn: '7d' });
     res.cookie('token', token, { httpOnly: true, maxAge: 7 * 24 * 60 * 60 * 1000 });
-    res.json({ message: 'Вход выполнен успешно' });
+    
+    res.json({ 
+        message: 'Вход выполнен успешно',
+        user: user 
+    });
 });
 
 // Выход из системы
