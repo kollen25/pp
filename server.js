@@ -19,25 +19,27 @@ app.use(upload.none());
 // Маршрут для отдачи статических изображений из папки public/images
 app.get('/images/:filename', (req, res) => {
     const { filename } = req.params;
-
+    
+    // Защита от выхода за пределы папки
     if (!filename || filename.includes('..') || filename.includes('/')) {
         return res.status(400).json({ message: 'Некорректное имя файла' });
     }
 
     const filePath = path.join(__dirname, 'public', 'images', filename);
-
+    
     fs.access(filePath, fs.constants.F_OK, (err) => {
-        if (err) return res.status(404).json({ message: 'Файл не найден' });
-
+        if (err) {
+            return res.status(404).json({ message: 'Файл не найден' });
+        }
+        
+        // Определяем MIME-тип по расширению
         const ext = path.extname(filename).toLowerCase();
         let contentType = 'application/octet-stream';
-        switch (ext) {
+        
+        switch(ext) {
             case '.png':  contentType = 'image/png'; break;
-            case '.jpg':
-            case '.jpeg': contentType = 'image/jpeg'; break;
-            case '.gif':  contentType = 'image/gif'; break;
-            case '.svg':  contentType = 'image/svg+xml'; break;
         }
+        
         res.setHeader('Content-Type', contentType);
         res.sendFile(filePath);
     });
@@ -74,44 +76,41 @@ function authenticateToken(req, res, next) {
             res.clearCookie('token');
             return res.redirect('/auth');
         }
-        req.user = user;
+        req.user = user; // { id, email, name }
         next();
     });
 }
 
-// Регистрация — сохраняем ФИО, телефон, почту в токен
+// Регистрация пользователя (без БД — просто выдаём токен)
 app.post('/api/register', (req, res) => {
-    const { email, password, confirm, surname, name, patronymic, phone } = req.body;
+    const { email, password, confirm } = req.body;
+    if (!email || !password || !confirm) return res.status(400).json({ message: 'Заполните все поля' });
+    if (password !== confirm) return res.status(400).json({ message: 'Пароли не совпадают' });
 
-    if (!email || !password || !confirm || !surname || !name || !phone) {
-        return res.status(400).json({ message: 'Заполните все обязательные поля' });
-    }
-    if (password !== confirm) {
-        return res.status(400).json({ message: 'Пароли не совпадают' });
-    }
-
+    // ВОТ ЗДЕСЬ — внутри колбэка, где req существует:
     const user = {
         id: Date.now().toString(),
+        surname: req.body.surname,
+        name: req.body.name,
+        patronymic: req.body.patronymic,
+        phone: req.body.phone,
         email: email,
-        surname: surname,
-        name: name,
-        patronymic: patronymic || '',
-        phone: phone
+        name: req.body.name
     };
 
     const token = jwt.sign(user, process.env.JWT_SECRET, { expiresIn: '7d' });
     res.cookie('token', token, { httpOnly: true, maxAge: 7 * 24 * 60 * 60 * 1000 });
-
     res.json({ message: 'Регистрация успешна!', user: user });
 });
 
-// Авторизация
+// Авторизация пользователя (без проверки пароля в БД)
 app.post('/api/login', (req, res) => {
     const { email, password } = req.body;
     if (!email || !password) return res.status(400).json({ message: 'Заполните все поля' });
 
-    // Демо-версия: любой пароль подходит
-    const user = {
+    // В реальном проекте здесь должна быть проверка пароля
+    // Для демо-версии считаем, что любой пароль подходит
+    const user = { 
         id: Date.now().toString(),
         email: email,
         name: email.split('@')[0]
@@ -119,39 +118,32 @@ app.post('/api/login', (req, res) => {
 
     const token = jwt.sign(user, process.env.JWT_SECRET, { expiresIn: '7d' });
     res.cookie('token', token, { httpOnly: true, maxAge: 7 * 24 * 60 * 60 * 1000 });
-
-    res.json({ message: 'Вход выполнен успешно', user: user });
+    res.json({ message: 'Вход выполнен успешно' });
 });
 
-// Данные текущего пользователя — для автозаполнения формы жалобы
-app.get('/api/me', authenticateToken, (req, res) => {
-    res.json({ user: req.user });
-});
-
-// Выход
+// Выход из системы
 app.post('/api/logout', (req, res) => {
     res.clearCookie('token');
     res.json({ message: 'Вы вышли из системы' });
 });
 
 // Отправка жалобы на почту
-app.post('/api/send-complaint', authenticateToken, async (req, res) => {
+app.post('/api/send-complaint', async (req, res) => {
     if (!transporter) return res.status(500).json({ message: 'Сервис почты недоступен' });
 
     const data = req.body;
-
+    
     let text = `НОВАЯ ЖАЛОБА ОТ ЗАСТРАХОВАННОГО ЛИЦА\n\n`;
     text += `Данные заявителя:\nФИО: ${data.surname} ${data.name} ${data.patronymic}\nТелефон: ${data.phone}\nEmail: ${data.email}\nПолис ОМС: ${data.policy}\nРегион: ${data.region}\nАдрес: ${data.address}\n\n`;
     text += `Медицинская организация: ${data.org_name}\nВрач: ${data.doctor_fio || 'Не указан'}\nДата события: ${data.event_date}\nВид помощи: ${data.help_type}\nКатегория обращения: ${data.category}\n\n`;
     text += `Суть обращения:\n${data.message}\n\n`;
     text += `Требования:\n`;
     if (Array.isArray(data.requirements)) {
-        data.requirements.forEach(r => text += `- ${r}\n`);
+        data.requirements.forEach(req => text += `- ${req}\n`);
     } else if (typeof data.requirements === 'string') {
         text += `${data.requirements}\n`;
     }
     text += `\nСпособ получения ответа: ${data.answer_method === 'email' ? 'На электронную почту' : 'Заказным письмом'}\n`;
-
     const mailOptions = {
         from: `"РЕСО-Мед Жалобы" <${process.env.SMTP_USER}>`,
         to: process.env.ADMIN_EMAIL,
@@ -167,7 +159,6 @@ app.post('/api/send-complaint', authenticateToken, async (req, res) => {
         res.status(500).json({ success: false, message: 'Ошибка при отправке письма' });
     }
 });
-
 // Маршруты страниц
 app.get('/', authenticateToken, (req, res) => {
     res.sendFile(path.join(__dirname, 'public', 'one.html'));
