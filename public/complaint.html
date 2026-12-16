@@ -1,346 +1,282 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <title>Подать жалобу — СМК РЕСО-Мед</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    
-    <!-- Шрифты -->
-    <link href="https://fonts.googleapis.com/css?family=Roboto+Slab:400,300,100,700&subset=cyrillic" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css?family=Source+Sans+Pro:300,400,600,700,300italic,400italic,600italic&subset=cyrillic" rel="stylesheet">
-
-    <!-- Стили формы -->
-    <style>
-        body {
-            font-family: 'Source Sans Pro', sans-serif;
-            margin: 0; padding: 20px;
-            background-color: #f5f6f8;
-            color: #333;
-        }
-        .container { max-width: 900px; margin: 0 auto; background: #fff; padding: 30px; border: 1px solid #e3e3e4; box-shadow: inset 0px 0px 10px 0px rgba(224,224,224,0.33); }
-        
-        h1 { text-align: center; color: #00935f; font-size: 28px; margin-bottom: 30px; }
-        .alert-info { background-color: #fff3cd; border-left: 5px solid #ffeeba; padding: 15px; margin-bottom: 30px; font-size: 14px; line-height: 1.5; }
-        
-        .step-block { margin-bottom: 30px; position: relative; padding-left: 40px; }
-        .step-number { 
-            position: absolute; left: 0; top: 0; width: 30px; height: 30px; 
-            background: #00935f; color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; 
-            font-weight: bold; font-size: 14px;
-        }
-        .step-title { font-weight: bold; font-size: 18px; margin-bottom: 15px; color: #000; }
-        
-        .form-row { display: flex; gap: 15px; margin-bottom: 15px; }
-        .form-group { flex: 1; }
-        label { display: block; margin-bottom: 5px; font-size: 14px; color: #555; }
-        input[type="text"], input[type="tel"], input[type="email"], select, textarea {
-            width: 100%;
-            padding: 8px 10px;
-            border: 1px solid #ccc;
-            border-radius: 4px;
-            font-size: 14px;
-            box-sizing: border-box;
-        }
-        input[readonly] {
-            background-color: #f9f9f9;
-            cursor: not-allowed;
-        }
-        textarea { min-height: 120px; resize: vertical; }
-        
-        /* Чекбоксы требований */
-        .requirements-list { list-style: none; padding: 0; margin: 0 0 20px 0; }
-        .requirements-list li { margin-bottom: 10px; }
-        .requirements-list input[type="checkbox"] { margin-right: 8px; }
-        
-        /* Загрузка файлов */
-        .drop-zone {
-            border: 2px dashed #ccc;
-            border-radius: 8px;
-            padding: 40px;
-            text-align: center;
-            cursor: pointer;
-            transition: border-color 0.3s;
-            margin-bottom: 20px;
-        }
-        .drop-zone.dragover { border-color: #00935f; background-color: #f0fff4; }
-        .drop-zone p { margin: 0; color: #777; font-size: 14px; }
-        .drop-zone strong { color: #00935f; }
-        
-        /* Способ получения ответа */
-        .radio-group { margin-bottom: 20px; }
-        .radio-group label { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-size: 14px; }
-        .radio-group input[type="radio"] { margin: 0; }
-        
-        /* Согласия */
-        .consent-group { background: #f9f9f9; padding: 15px; border-radius: 4px; margin-top: 20px; }
-        .consent-group input[type="checkbox"] { margin-right: 8px; }
-        
-        /* Кнопки */
-        .btn-group { display: flex; gap: 10px; margin-top: 30px; }
-        .btn-primary { 
-            background-color: #00935f !important; border-color: #00935f !important; color: white !important; 
-            padding: 10px 20px; border-radius: 4px; cursor: pointer; font-size: 14px; border: none; flex-grow: 1; 
-        }
-        .btn-secondary { 
-            background-color: transparent !important; border: 1px solid #00935f !important; color: #00935f !important; 
-            padding: 10px 20px; border-radius: 4px; cursor: pointer; font-size: 14px; flex-grow: 1; 
-        }
-        .btn-secondary:hover { background-color: #feecec !important; }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Подать жалобу — СМК РЕСО-Мед</title>
+<style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+        font-family: 'Segoe UI', Arial, sans-serif;
+        background: #f0f4f8;
+        padding: 30px 15px;
+    }
+    .container { max-width: 720px; margin: 0 auto; background: #fff;
+        border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); padding: 40px; }
+    h1 { color: #00935f; font-size: 26px; margin-bottom: 8px; }
+    .notice { font-size: 13px; color: #666; line-height: 1.5; margin-bottom: 28px;
+        padding: 12px 16px; background: #fff8f6; border-left: 4px solid #00935f; border-radius: 4px; }
+    .step { margin-bottom: 30px; padding-bottom: 24px; border-bottom: 1px solid #eef1f5; }
+    .step:last-of-type { border-bottom: none; }
+    .step-number { display: inline-block; width: 26px; height: 26px; line-height: 26px;
+        background: #00935f; color: #fff; border-radius: 50%; text-align: center;
+        font-size: 13px; margin-bottom: 8px; }
+    .step-title { font-weight: 600; color: #222; margin-bottom: 14px; font-size: 16px; display: inline-block; vertical-align: middle; margin-left: 8px; }
+    label { display: block; font-size: 13px; color: #555; margin-bottom: 4px; }
+    label .req { color: #00935f; }
+    input[type="text"], input[type="email"], input[type="tel"], input[type="date"], select, textarea {
+        width: 100%; padding: 11px 12px; border: 1px solid #d7dce3;
+        border-radius: 8px; font-size: 14px; margin-bottom: 14px; font-family: inherit;
+        background: #fff;
+    }
+    textarea { min-height: 120px; resize: vertical; }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: #e04e39; }
+    .row { display: flex; gap: 14px; }
+    .row > div { flex: 1; }
+    .checkbox-item { display: flex; align-items: flex-start; margin-bottom: 10px; font-size: 14px; color: #333; }
+    .checkbox-item input { margin-right: 8px; margin-top: 3px; }
+    .dropzone {
+        border: 2px dashed #d7dce3; border-radius: 8px; padding: 24px;
+        text-align: center; color: #888; font-size: 13px; margin-bottom: 8px; cursor: pointer;
+    }
+    .dropzone:hover { border-color: #00935f; }
+    .file-note { font-size: 12px; color: #999; margin-bottom: 14px; }
+    .radio-item { display: flex; align-items: center; margin-bottom: 10px; font-size: 14px; color: #333; }
+    .radio-item input { margin-right: 8px; }
+    .consent { font-size: 12px; color: #777; line-height: 1.5; margin: 14px 0 20px; }
+    .consent input { margin-right: 6px; vertical-align: middle; }
+    .btn {
+        padding: 13px 28px; border-radius: 8px; font-size: 15px; font-weight: 600;
+        cursor: pointer; border: none;
+    }
+    .btn.primary { background: #00935f; color: #fff; }
+    .btn.primary:hover { background: #00935f; }
+    .btn.secondary { background: transparent; color: #555; border: 1px solid #d7dce3; margin-left: 10px; }
+    .message { text-align: center; font-size: 14px; margin: 14px 0; display: none; }
+    .message.error { color: #00935f; display: block; }
+    .message.success { color: #00935f; display: block; }
+    .logout { display: inline-block; margin-top: 24px; color: #888; font-size: 13px; cursor: pointer; text-decoration: underline; }
+</style>
 </head>
 <body>
-
 <div class="container">
     <h1>Форма подачи жалобы</h1>
-    <div class="alert-info">
-        Обращения рассматриваются в соответствии с Федеральным законом № 59-ФЗ «О порядке рассмотрения обращений граждан» — до 30 календарных дней с момента регистрации. Анонимные обращения не рассматриваются.
-    </div>
+    <p class="notice">Обращения рассматриваются в соответствии с Федеральным законом № 59-ФЗ «О порядке рассмотрения обращений граждан» — до 30 календарных дней с момента регистрации. Анонимные обращения не рассматриваются.</p>
 
-    <form id="complaintForm" action="/api/send-complaint" method="POST" enctype="multipart/form-data">
+    <p class="message" id="message"></p>
 
-        <!-- Шаг 1: Данные заявителя -->
-        <div class="step-block">
-            <div class="step-number">1</div>
-            <div class="step-title">Данные заявителя</div>
-            
-            <div class="form-row">
-                <div class="form-group"><label for="surname">Фамилия *</label><input type="text" id="surname" name="surname" required></div>
-                <div class="form-group"><label for="name">Имя *</label><input type="text" id="name" name="name" required></div>
-                <div class="form-group"><label for="patronymic">Отчество</label><input type="text" id="patronymic" name="patronymic"></div>
-            </div>
-            
-            <div class="form-row">
-                <div class="form-group"><label for="phone">Телефон *</label><input type="tel" id="phone" name="phone" placeholder="+7 (___) ___-__-__" required></div>
-                <div class="form-group"><label for="email">Электронная почта *</label><input type="email" id="email" name="email" required></div>
-                <div class="form-group"><label for="policy">Полис ОМС (серия и номер)</label><input type="text" id="policy" name="policy" placeholder="0000 0000 0000 0000"></div>
-            </div>
-            
-            <div class="form-row">
-                <div class="form-group"><label for="region">Субъект РФ *</label>
-                    <select id="region" name="region" required>
-                        <option value="">— выберите регион —</option>
-                        <option value="perm">Пермский край</option>
-                        <option value="moscow">Москва</option>
-                        <option value="mo">Московская область</option>
-                    </select>
+    <form id="complaintForm">
+        <!-- 1. Данные заявителя -->
+        <div class="step">
+            <span class="step-number">1</span><span class="step-title">Данные заявителя</span>
+            <div class="row">
+                <div>
+                    <label>Фамилия <span class="req">*</span></label>
+                    <input type="text" id="surname" name="surname" required>
                 </div>
-                <div class="form-group"><label for="address">Адрес регистрации</label><input type="text" id="address" name="address"></div>
-            </div>
-        </div>
-
-        <!-- Шаг 2: Медицинская организация -->
-        <div class="step-block">
-            <div class="step-number">2</div>
-            <div class="step-title">Медицинская организация и врач</div>
-            
-            <div class="form-row">
-                <div class="form-group"><label for="org_name">Медицинская организация *</label><input type="text" id="org_name" name="org_name" required></div>
-                <div class="form-group"><label for="doctor_fio">ФИО врача (при наличии)</label><input type="text" id="doctor_fio" name="doctor_fio"></div>
-            </div>
-            
-            <div class="form-row">
-                <div class="form-group"><label for="event_date">Дата приёма / события *</label><input type="date" id="event_date" name="event_date" required></div>
-                <div class="form-group"><label for="help_type">Вид помощи</label>
-                    <select id="help_type" name="help_type">
-                        <option value="ambulatory">Амбулаторная (поликлиника)</option>
-                        <option value="stationary">Стационарная</option>
-                        <option value="emergency">Скорая помощь</option>
-                    </select>
-                </div>
-                <div class="form-group"><label for="category">Категория обращения *</label>
-                    <select id="category" name="category" required>
-                        <option value="">— выберите категорию —</option>
-                        <option value="quality">Качество медпомощи</option>
-                        <option value="refusal">Отказ в оказании помощи</option>
-                        <option value="ethics">Нарушение этики</option>
-                    </select>
+                <div>
+                    <label>Имя <span class="req">*</span></label>
+                    <input type="text" id="name" name="name" required>
                 </div>
             </div>
-        </div>
-
-        <!-- Шаг 3: Суть обращения -->
-        <div class="step-block">
-            <div class="step-number">3</div>
-            <div class="step-title">Суть обращения</div>
-            <label for="message">Опишите ситуацию *</label>
-            <textarea id="message" name="message" placeholder="Опишите факты: что произошло, в какой день, кто присутствовал, какие ваши права были нарушены..." required></textarea>
-        </div>
-
-        <!-- Шаг 4: Требования и документы -->
-        <div class="step-block">
-            <div class="step-number">4</div>
-            <div class="step-title">Ваши требования</div>
-            <ul class="requirements-list">
-                <li><input type="checkbox" id="req1" name="req1"><label for="req1">Провести проверку действий врача / организации</label></li>
-                <li><input type="checkbox" id="req2" name="req2"><label for="req2">Провести независимую экспертизу качества медицинской помощи</label></li>
-                <li><input type="checkbox" id="req3" name="req3"><label for="req3">Принять меры к виновным лицам</label></li>
-                <li><input type="checkbox" id="req4" name="req4"><label for="req4">Передать обращение в Росздравнадзор / Минздрав</label></li>
-            </ul>
-
-            <div class="step-title">Документы и получение ответа</div>
-            <p>Приложите материалы (при наличии):</p>
-            <div class="drop-zone" id="dropZone">
-                <strong>Прикрепить файлы</strong> или перетащите их сюда<br>
-                Выписки, фото, чеки — форматы PDF, JPG, PNG, DOCX, до 10 МБ каждый
-                <input type="file" id="filesInput" name="files[]" multiple accept=".pdf,.jpg,.jpeg,.png,.doc,.docx" style="display:none;">
+            <label>Отчество</label>
+            <input type="text" id="patronymic" name="patronymic">
+            <div class="row">
+                <div>
+                    <label>Телефон <span class="req">*</span></label>
+                    <input type="tel" id="phone" name="phone" required>
+                </div>
+                <div>
+                    <label>Электронная почта <span class="req">*</span></label>
+                    <input type="email" id="email" name="email" required>
+                </div>
             </div>
-
-            <div class="radio-group">
-                <label><input type="radio" name="answer_method" value="email" checked> На электронную почту</label><br>
-                <label><input type="radio" name="answer_method" value="mail"> Заказным письмом на адрес регистрации</label>
-            </div>
+            <label>Полис ОМС (серия и номер)</label>
+            <input type="text" id="policy" name="policy">
+            <label>Субъект РФ <span class="req">*</span></label>
+            <select id="region" name="region" required>
+                <option value="">— выберите регион —</option>
+                <option>Пермский край</option>
+                <option>Свердловская область</option>
+                <option>г. Москва</option>
+                <option>г. Санкт-Петербург</option>
+            </select>
+            <label>Адрес регистрации</label>
+            <input type="text" id="address" name="address">
         </div>
 
-        <!-- Согласия -->
-        <div class="consent-group">
-            <label><input type="checkbox" id="consent_pd" name="consent_pd" required> Даю согласие на обработку персональных данных в соответствии с Федеральным законом № 152-ФЗ.</label><br>
-            <label><input type="checkbox" id="consent_truth" name="consent_truth" required> Подтверждаю достоверность указанных сведений и отсутствие неуважительных выражений в тексте обращения.</label>
+        <!-- 2. Медорганизация и врач -->
+        <div class="step">
+            <span class="step-number">2</span><span class="step-title">Медицинская организация и врач</span>
+            <label>Медицинская организация <span class="req">*</span></label>
+            <input type="text" id="org_name" name="org_name" required>
+            <label>ФИО врача (при наличии)</label>
+            <input type="text" id="doctor_fio" name="doctor_fio">
+            <label>Дата приёма / события <span class="req">*</span></label>
+            <input type="date" id="event_date" name="event_date" required>
+            <label>Вид помощи</label>
+            <select id="help_type" name="help_type">
+                <option>Амбулаторная (поликлиника)</option>
+                <option>Стационарная (больница)</option>
+                <option>Плановая госпитализация</option>
+            </select>
+            <label>Категория обращения <span class="req">*</span></label>
+            <select id="category" name="category" required>
+                <option value="">— выберите категорию —</option>
+                <option>Качество медицинской помощи</option>
+                <option>Отказ в оказании медицинской помощи</option>
+                <option>Нарушение сроков оказания помощи</option>
+                <option>Грубость и этика персонала</option>
+            </select>
         </div>
 
-        <!-- Кнопки -->
-        <div class="btn-group">
-            <button type="submit" class="btn-primary">Отправить обращение</button>
-            <button type="reset" class="btn-secondary">Очистить форму</button>
+        <!-- 3. Суть обращения -->
+        <div class="step">
+            <span class="step-number">3</span><span class="step-title">Суть обращения</span>
+            <label>Опишите ситуацию <span class="req">*</span></label>
+            <textarea id="message_text" name="message" required></textarea>
         </div>
+
+        <!-- 4. Требования -->
+        <div class="step">
+            <span class="step-number">4</span><span class="step-title">Ваши требования</span>
+            <label class="checkbox-item"><input type="checkbox" name="requirements" value="Провести проверку действий врача / организации">Провести проверку действий врача / организации</label>
+            <label class="checkbox-item"><input type="checkbox" name="requirements" value="Провести независимую экспертизу качества медицинской помощи">Провести независимую экспертизу качества медицинской помощи</label>
+            <label class="checkbox-item"><input type="checkbox" name="requirements" value="Принять меры к виновным лицам">Принять меры к виновным лицам</label>
+            <label class="checkbox-item"><input type="checkbox" name="requirements" value="Передать обращение в Росздравнадзор / Минздрав">Передать обращение в Росздравнадзор / Минздрав</label>
+        </div>
+
+        <!-- 5. Документы и способ ответа -->
+        <div class="step">
+            <span class="step-number">5</span><span class="step-title">Документы и получение ответа</span>
+            <label>Приложите материалы (при наличии):</label>
+            <div class="dropzone" id="dropzone">Прикрепить файлы или перетащите их сюда</div>
+            <p class="file-note">Выписки, фото, чеки — форматы PDF, JPG, PNG, DOCX, до 10 МБ каждый</p>
+            <input type="file" id="files" name="files" multiple style="display:none" accept=".pdf,.jpg,.jpeg,.png,.docx">
+
+            <label class="radio-item"><input type="radio" name="answer_method" value="email" checked>На электронную почту</label>
+            <label class="radio-item"><input type="radio" name="answer_method" value="post">Заказным письмом на адрес регистрации</label>
+        </div>
+
+        <p class="consent">
+            <input type="checkbox" id="consent" required>
+            Даю согласие на обработку персональных данных в соответствии с Федеральным законом № 152-ФЗ. Подтверждаю достоверность указанных сведений и отсутствие неуважительных выражений в тексте обращения.
+        </p>
+
+        <button type="submit" class="btn primary">Отправить обращение</button>
+        <button type="button" class="btn secondary" id="clearBtn">Очистить форму</button>
     </form>
+
+    <a class="logout" id="logoutBtn">Выйти</a>
 </div>
 
-<!-- Кнопка выхода из аккаунта -->
-<div id="logoutBtn" style="
-    position: fixed;
-    top: 10px;
-    right: 10px;
-    background-color: #d32f2f;
-    color: white;
-    padding: 8px 15px;
-    border-radius: 4px;
-    cursor: pointer;
-    font-size: 14px;
-    z-index: 1000;
-    display: none;
-    box-shadow: 0 2px 6px rgba(0,0,0,0.2);
-">Выйти</div>
-
 <script>
-// Проверяем наличие токена в куках
-function getCookie(name) {
-    const value = `; ${document.cookie}`;
-    const parts = value.split(`; ${name}=`);
-    if (parts.length === 2) return parts.pop().split(';').shift();
-}
+    // ---- Автозаполнение данных заявителя из профиля ----
+    document.addEventListener('DOMContentLoaded', async () => {
+        let user = null;
 
-const token = getCookie('token');
-const logoutBtn = document.getElementById('logoutBtn');
-
-if (token) {
-    // Если пользователь авторизован — показываем кнопку выхода
-    logoutBtn.style.display = 'block';
-    
-    logoutBtn.onclick = async () => {
         try {
-            const response = await fetch('/api/logout', {
+            const res = await fetch('/api/me');
+            if (res.ok) user = (await res.json()).user;
+        } catch (e) {}
+
+        if (!user) {
+            try { user = JSON.parse(localStorage.getItem('profile')); } catch (e) {}
+        }
+        if (!user) return;
+
+        const set = (key, val) => {
+            const el = document.getElementById(key);
+            if (el && !el.value) el.value = val || '';
+        };
+        set('surname', user.surname);
+        set('name', user.name);
+        set('patronymic', user.patronymic);
+        set('phone', user.phone);
+        set('email', user.email);
+    });
+
+    // ---- Зона прикрепления файлов ----
+    const dropzone = document.getElementById('dropzone');
+    const filesInput = document.getElementById('files');
+    dropzone.addEventListener('click', () => filesInput.click());
+    filesInput.addEventListener('change', () => {
+        if (filesInput.files.length) {
+            dropzone.textContent = 'Выбрано файлов: ' + filesInput.files.length;
+        } else {
+            dropzone.textContent = 'Прикрепить файлы или перетащите их сюда';
+        }
+    });
+    dropzone.addEventListener('dragover', (e) => { e.preventDefault(); });
+    dropzone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        if (e.dataTransfer.files.length) {
+            filesInput.files = e.dataTransfer.files;
+            dropzone.textContent = 'Выбрано файлов: ' + filesInput.files.length;
+        }
+    });
+
+    // ---- Отправка жалобы ----
+    document.getElementById('complaintForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const messageEl = document.getElementById('message');
+
+        const requirements = Array.from(document.querySelectorAll('input[name="requirements"]:checked'))
+            .map(cb => cb.value);
+
+        const payload = {
+            surname: document.getElementById('surname').value.trim(),
+            name: document.getElementById('name').value.trim(),
+            patronymic: document.getElementById('patronymic').value.trim(),
+            phone: document.getElementById('phone').value.trim(),
+            email: document.getElementById('email').value.trim(),
+            policy: document.getElementById('policy').value.trim(),
+            region: document.getElementById('region').value,
+            address: document.getElementById('address').value.trim(),
+            org_name: document.getElementById('org_name').value.trim(),
+            doctor_fio: document.getElementById('doctor_fio').value.trim(),
+            event_date: document.getElementById('event_date').value,
+            help_type: document.getElementById('help_type').value,
+            category: document.getElementById('category').value,
+            message: document.getElementById('message_text').value.trim(),
+            requirements: requirements,
+            answer_method: document.querySelector('input[name="answer_method"]:checked').value
+        };
+
+        try {
+            const res = await fetch('/api/send-complaint', {
                 method: 'POST',
-                credentials: 'include'
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
             });
-            
-            if (response.ok) {
-                alert('Вы успешно вышли из системы');
-                window.location.href = '/auth';
-            } else {
-                alert('Ошибка при выходе');
+            const data = await res.json();
+
+            if (!res.ok) {
+                messageEl.textContent = data.message || 'Ошибка отправки';
+                messageEl.className = 'message error';
+                return;
             }
+
+            messageEl.textContent = data.message;
+            messageEl.className = 'message success';
         } catch (err) {
-            console.error(err);
-            alert('Ошибка сети');
+            messageEl.textContent = 'Ошибка соединения с сервером';
+            messageEl.className = 'message error';
         }
-    };
-} else {
-    // Если не авторизован — скрываем кнопку
-    logoutBtn.style.display = 'none';
-}
+    });
 
-// Автозаполнение данных пользователя из JWT-токена
-document.addEventListener('DOMContentLoaded', function() {
-    const token = getCookie('token');
-    
-    if (token) {
-        try {
-            // Декодируем JWT-токен (без проверки подписи)
-            const base64Url = token.split('.')[1];
-            const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
-            const jsonPayload = decodeURIComponent(atob(base64).split('').map(function(c) {
-                return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
-            }).join(''));
-            
-            const user = JSON.parse(jsonPayload);
-            
-            if (user && user.email) {
-                // Разбиваем email для получения имени (если email вида ivan.ivanov@mail.ru)
-                const emailParts = user.email.split('@')[0].split('.');
-                
-                // Заполняем поля формы
-                document.getElementById('surname').value = emailParts[0] || '';
-                document.getElementById('name').value = emailParts[1] || '';
-                document.getElementById('email').value = user.email;
-                
-                // Делаем поля только для чтения
-                document.getElementById('surname').readOnly = true;
-                document.getElementById('name').readOnly = true;
-                document.getElementById('email').readOnly = true;
-                
-                // Можно добавить подсказку пользователю
-                console.log('Данные пользователя автоматически заполнены из профиля');
-            }
-        } catch (error) {
-            console.warn('Не удалось декодировать токен:', error);
-        }
-    }
-});
+    // ---- Очистка формы ----
+    document.getElementById('clearBtn').addEventListener('click', () => {
+        document.getElementById('complaintForm').reset();
+        dropzone.textContent = 'Прикрепить файлы или перетащите их сюда';
+        document.getElementById('message').className = 'message';
+    });
 
-// Валидация телефона
-document.getElementById('phone').addEventListener('input', function(e) {
-    let x = e.target.value.replace(/\D/g, '').match(/(\d{0,1})(\d{0,3})(\d{0,3})(\d{0,2})(\d{0,2})/);
-    e.target.value = !x[2] ? x[1] : '+' + x[1] + ' (' + x[2] + ') ' + x[3] + '-' + x[4] + '-' + x[5];
-});
-
-// Загрузка файлов (drag & drop)
-const dropZone = document.getElementById('dropZone');
-const fileInput = document.getElementById('filesInput');
-
-['dragenter', 'dragover'].forEach(eventName => {
-    dropZone.addEventListener(eventName, e => {
-        e.preventDefault();
-        e.stopPropagation();
-        dropZone.classList.add('dragover');
-    }, false);
-});
-
-['dragleave', 'drop'].forEach(eventName => {
-    dropZone.addEventListener(eventName, e => {
-        e.preventDefault();
-        e.stopPropagation();
-        dropZone.classList.remove('dragover');
-    }, false);
-});
-
-dropZone.addEventListener('drop', e => {
-    const dt = e.dataTransfer;
-    const files = dt.files;
-    handleFiles(files);
-});
-
-dropZone.addEventListener('click', () => {
-    fileInput.click();
-});
-
-fileInput.addEventListener('change', e => {
-    handleFiles(e.target.files);
-});
-
-function handleFiles(files) {
-    // Здесь можно добавить вывод списка прикрепленных файлов под зоной загрузки
-    console.log('Выбрано файлов:', files.length);
-}
+    // ---- Выход ----
+    document.getElementById('logoutBtn').addEventListener('click', async () => {
+        await fetch('/api/logout', { method: 'POST' });
+        window.location.href = '/auth';
+    });
 </script>
 </body>
 </html>
