@@ -62,7 +62,7 @@
     .switch-link { text-align: center; margin-top: 14px; font-size: 13px; }
     .switch-link a { color: #00935f; cursor: pointer; text-decoration: none; }
     .message { text-align: center; font-size: 14px; margin: 12px 0; display: none; }
-    .message.error { color: #00935f; display: block; }
+    .message.error { color: #c0392b; display: block; }
     .message.success { color: #27ae60; display: block; }
 </style>
 </head>
@@ -182,7 +182,7 @@
             if (!res.ok) { showMsg(data.message || 'Ошибка регистрации', 'error'); return; }
 
             // Сохраняем профиль для автозаполнения формы жалобы
-            localStorage.setItem('profile', JSON.stringify(data.user));
+           localStorage.setItem('profile', JSON.stringify(data.user));
 
             showMsg(data.message, 'success');
             setTimeout(() => window.location.href = '/', 800);
