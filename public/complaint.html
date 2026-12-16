@@ -41,6 +41,10 @@
             font-size: 14px;
             box-sizing: border-box;
         }
+        input[readonly] {
+            background-color: #f9f9f9;
+            cursor: not-allowed;
+        }
         textarea { min-height: 120px; resize: vertical; }
         
         /* Чекбоксы требований */
@@ -200,6 +204,7 @@
         </div>
     </form>
 </div>
+
 <!-- Кнопка выхода из аккаунта -->
 <div id="logoutBtn" style="
     position: fixed;
@@ -212,7 +217,7 @@
     cursor: pointer;
     font-size: 14px;
     z-index: 1000;
-    display: none; /* Скрыта по умолчанию */
+    display: none;
     box-shadow: 0 2px 6px rgba(0,0,0,0.2);
 ">Выйти</div>
 
@@ -235,12 +240,12 @@ if (token) {
         try {
             const response = await fetch('/api/logout', {
                 method: 'POST',
-                credentials: 'include' // Важно для отправки кук
+                credentials: 'include'
             });
             
             if (response.ok) {
                 alert('Вы успешно вышли из системы');
-                window.location.href = '/auth'; // Перенаправляем на страницу входа/регистрации
+                window.location.href = '/auth';
             } else {
                 alert('Ошибка при выходе');
             }
@@ -253,8 +258,45 @@ if (token) {
     // Если не авторизован — скрываем кнопку
     logoutBtn.style.display = 'none';
 }
-</script>
-<script>
+
+// Автозаполнение данных пользователя из JWT-токена
+document.addEventListener('DOMContentLoaded', function() {
+    const token = getCookie('token');
+    
+    if (token) {
+        try {
+            // Декодируем JWT-токен (без проверки подписи)
+            const base64Url = token.split('.')[1];
+            const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+            const jsonPayload = decodeURIComponent(atob(base64).split('').map(function(c) {
+                return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
+            }).join(''));
+            
+            const user = JSON.parse(jsonPayload);
+            
+            if (user && user.email) {
+                // Разбиваем email для получения имени (если email вида ivan.ivanov@mail.ru)
+                const emailParts = user.email.split('@')[0].split('.');
+                
+                // Заполняем поля формы
+                document.getElementById('surname').value = emailParts[0] || '';
+                document.getElementById('name').value = emailParts[1] || '';
+                document.getElementById('email').value = user.email;
+                
+                // Делаем поля только для чтения
+                document.getElementById('surname').readOnly = true;
+                document.getElementById('name').readOnly = true;
+                document.getElementById('email').readOnly = true;
+                
+                // Можно добавить подсказку пользователю
+                console.log('Данные пользователя автоматически заполнены из профиля');
+            }
+        } catch (error) {
+            console.warn('Не удалось декодировать токен:', error);
+        }
+    }
+});
+
 // Валидация телефона
 document.getElementById('phone').addEventListener('input', function(e) {
     let x = e.target.value.replace(/\D/g, '').match(/(\d{0,1})(\d{0,3})(\d{0,3})(\d{0,2})(\d{0,2})/);
