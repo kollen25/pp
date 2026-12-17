@@ -86,6 +86,26 @@
             padding: 10px 20px; border-radius: 4px; cursor: pointer; font-size: 14px; flex-grow: 1; 
         }
         .btn-secondary:hover { background-color: #feecec !important; }
+        
+        /* Стили для сообщений об успехе/ошибке */
+        .message {
+            display: none;
+            padding: 12px 16px;
+            border-radius: 6px;
+            margin-top: 15px;
+            font-size: 14px;
+            font-weight: 500;
+        }
+        .message.success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .message.error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
     </style>
 </head>
 <body>
@@ -95,7 +115,10 @@
         Обращения рассматриваются в соответствии с Федеральным законом № 59-ФЗ «О порядке рассмотрения обращений граждан» — до 30 календарных дней с момента регистрации. Анонимные обращения не рассматриваются.
     </div>
 
-    <form id="complaintForm" action="/api/send-complaint" method="POST" enctype="multipart/form-data">
+    <!-- Блок для вывода сообщения об успехе или ошибке -->
+    <div id="message"></div>
+
+    <form id="complaintForm" enctype="multipart/form-data">
         <!-- Шаг 1: Данные заявителя -->
         <div class="step-block">
             <div class="step-number">1</div>
@@ -161,7 +184,7 @@
             <div class="step-number">3</div>
             <div class="step-title">Суть обращения</div>
             <label for="message">Опишите ситуацию *</label>
-            <textarea id="message" name="message" placeholder="Опишите факты: что произошло, в какой день, кто присутствовал, какие ваши права были нарушены..." required></textarea>
+            <textarea id="message_text" name="message" placeholder="Опишите факты: что произошло, в какой день, кто присутствовал, какие ваши права были нарушены..." required></textarea>
         </div>
 
         <!-- Шаг 4: Требования и документы -->
@@ -169,10 +192,10 @@
             <div class="step-number">4</div>
             <div class="step-title">Ваши требования</div>
             <ul class="requirements-list">
-                <li><input type="checkbox" id="req1" name="req1"><label for="req1">Провести проверку действий врача / организации</label></li>
-                <li><input type="checkbox" id="req2" name="req2"><label for="req2">Провести независимую экспертизу качества медицинской помощи</label></li>
-                <li><input type="checkbox" id="req3" name="req3"><label for="req3">Принять меры к виновным лицам</label></li>
-                <li><input type="checkbox" id="req4" name="req4"><label for="req4">Передать обращение в Росздравнадзор / Минздрав</label></li>
+                <li><input type="checkbox" id="req1" name="req1" value="Провести проверку действий врача / организации"><label for="req1">Провести проверку действий врача / организации</label></li>
+                <li><input type="checkbox" id="req2" name="req2" value="Провести независимую экспертизу качества медицинской помощи"><label for="req2">Провести независимую экспертизу качества медицинской помощи</label></li>
+                <li><input type="checkbox" id="req3" name="req3" value="Принять меры к виновным лицам"><label for="req3">Принять меры к виновным лицам</label></li>
+                <li><input type="checkbox" id="req4" name="req4" value="Передать обращение в Росздравнадзор / Минздрав"><label for="req4">Передать обращение в Росздравнадзор / Минздрав</label></li>
             </ul>
 
             <div class="step-title">Документы и получение ответа</div>
@@ -233,18 +256,12 @@ const logoutBtn = document.getElementById('logoutBtn');
 // Показываем/скрываем кнопку выхода в зависимости от наличия токена
 if (token) {
     logoutBtn.style.display = 'block';
-    
-    // Обработчик выхода
     logoutBtn.onclick = async () => {
         try {
-            const response = await fetch('/api/logout', {
-                method: 'POST',
-                credentials: 'include'
-            });
-            
+            const response = await fetch('/api/logout', { method: 'POST', credentials: 'include' });
             if (response.ok) {
                 alert('Вы успешно вышли из системы');
-                window.location.href = '/auth'; // Перенаправляем на страницу входа/регистрации
+                window.location.href = '/auth';
             } else {
                 alert('Ошибка при выходе');
             }
@@ -254,33 +271,16 @@ if (token) {
         }
     };
 } else {
-    // Если пользователь не авторизован — скрываем кнопку выхода
     logoutBtn.style.display = 'none';
 }
 
 // Автозаполнение данных пользователя при загрузке страницы
 document.addEventListener('DOMContentLoaded', function() {
     let userData = null;
-
-    // 1) Сначала пробуем localStorage 'profile' (сохраняется при регистрации)
-    try {
-        const stored = localStorage.getItem('profile');
-        if (stored) userData = JSON.parse(stored);
-    } catch (e) {
-        console.warn('Не удалось прочитать profile из localStorage:', e);
-    }
-
-    // 2) Если нет — пробуем 'userData' (старый ключ, для совместимости)
+    try { const stored = localStorage.getItem('profile'); if (stored) userData = JSON.parse(stored); } catch(e) {}
     if (!userData) {
-        try {
-            const storedUser = localStorage.getItem('userData');
-            if (storedUser) userData = JSON.parse(storedUser);
-        } catch (e) {
-            console.warn('Не удалось прочитать userData из localStorage:', e);
-        }
+        try { const storedUser = localStorage.getItem('userData'); if (storedUser) userData = JSON.parse(storedUser); } catch(e) {}
     }
-
-    // 3) Если всё ещё нет — декодируем JWT-токен из куки
     if (!userData && token) {
         try {
             const base64Url = token.split('.')[1];
@@ -289,28 +289,13 @@ document.addEventListener('DOMContentLoaded', function() {
                 return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
             }).join(''));
             userData = JSON.parse(jsonPayload);
-        } catch (error) {
-            console.warn('Не удалось декодировать JWT-токен:', error);
-        }
+        } catch (error) { console.warn('Не удалось декодировать JWT-токен:', error); }
     }
-
-    // Заполняем поля, если есть что заполнять
     if (userData) {
-        if (userData.surname)    document.getElementById('surname').value = userData.surname;
-        if (userData.name)       document.getElementById('name').value = userData.name;
-        if (userData.patronymic) document.getElementById('patronymic').value = userData.patronymic;
-        if (userData.phone)      document.getElementById('phone').value = userData.phone;
-        if (userData.email)      document.getElementById('email').value = userData.email;
-
-        // Делаем поля только для чтения
-        ['surname', 'name', 'patronymic', 'phone', 'email'].forEach(function(id) {
+        ['surname','name','patronymic','phone','email'].forEach(id => {
             const el = document.getElementById(id);
-            if (el && userData[id]) el.readOnly = true;
+            if (el && userData[id]) { el.value = userData[id]; el.readOnly = true; }
         });
-
-        console.log('Данные пользователя автоматически заполнены из профиля');
-    } else {
-        console.log('Пользователь не авторизован или данные не найдены');
     }
 });
 
@@ -323,41 +308,78 @@ document.getElementById('phone').addEventListener('input', function(e) {
 // Загрузка файлов через drag & drop
 const dropZone = document.getElementById('dropZone');
 const fileInput = document.getElementById('filesInput');
-
 ['dragenter', 'dragover'].forEach(eventName => {
-    dropZone.addEventListener(eventName, e => {
-        e.preventDefault();
-        e.stopPropagation();
-        dropZone.classList.add('dragover');
-    }, false);
+    dropZone.addEventListener(eventName, e => { e.preventDefault(); e.stopPropagation(); dropZone.classList.add('dragover'); }, false);
 });
-
 ['dragleave', 'drop'].forEach(eventName => {
-    dropZone.addEventListener(eventName, e => {
-        e.preventDefault();
-        e.stopPropagation();
-        dropZone.classList.remove('dragover');
-    }, false);
+    dropZone.addEventListener(eventName, e => { e.preventDefault(); e.stopPropagation(); dropZone.classList.remove('dragover'); }, false);
 });
-
-dropZone.addEventListener('drop', e => {
-    const dt = e.dataTransfer;
-    const files = dt.files;
-    handleFiles(files);
-});
-
-dropZone.addEventListener('click', () => {
-    fileInput.click();
-});
-
-fileInput.addEventListener('change', e => {
-    handleFiles(e.target.files);
-});
+dropZone.addEventListener('drop', e => { handleFiles(e.dataTransfer.files); });
+dropZone.addEventListener('click', () => { fileInput.click(); });
+fileInput.addEventListener('change', e => { handleFiles(e.target.files); });
 
 function handleFiles(files) {
     // Здесь можно добавить вывод списка прикрепленных файлов под зоной загрузки
     console.log('Выбрано файлов:', files.length);
 }
-</script>   
+
+// === ГЛАВНОЕ ИЗМЕНЕНИЕ: Отправка формы через AJAX ===
+document.getElementById('complaintForm').addEventListener('submit', async function(e) {
+    e.preventDefault(); // Отменяем стандартную отправку формы
+
+    // Создаем блок сообщения под формой, если его нет
+    let messageEl = document.getElementById('message');
+    if (!messageEl) {
+        messageEl = document.createElement('div');
+        messageEl.id = 'message';
+        messageEl.style.marginTop = '20px';
+        this.insertAdjacentElement('afterend', messageEl);
+    }
+
+    // Собираем данные формы
+    const formData = new FormData(this);
+    
+    // Собираем чекбоксы требований отдельно
+    const requirements = Array.from(document.querySelectorAll('input[name="req1"], input[name="req2"], input[name="req3"], input[name="req4"]:checked'))
+        .map(cb => cb.value);
+    formData.append('requirements', JSON.stringify(requirements));
+
+    try {
+        const response = await fetch('/api/send-complaint', {
+            method: 'POST',
+            body: formData,
+            credentials: 'include'
+        });
+
+        const data = await response.json();
+
+        if (response.ok) {
+            // Показываем сообщение об успехе
+            messageEl.textContent = 'Жалоба успешно отправлена на почту!';
+            messageEl.className = 'message success';
+            messageEl.style.display = 'block';
+            
+            // Очищаем форму
+            this.reset();
+            // Восстанавливаем автозаполненные поля
+            if (userData) {
+                ['surname','name','patronymic','phone','email'].forEach(id => {
+                    const el = document.getElementById(id);
+                    if (el && userData[id]) { el.value = userData[id]; el.readOnly = true; }
+                });
+            }
+        } else {
+            // Показываем ошибку от сервера
+            messageEl.textContent = data.message || 'Ошибка отправки жалобы';
+            messageEl.className = 'message error';
+            messageEl.style.display = 'block';
+        }
+    } catch (err) {
+        messageEl.textContent = 'Ошибка соединения с сервером. Проверьте интернет.';
+        messageEl.className = 'message error';
+        messageEl.style.display = 'block';
+    }
+});
+</script>
 </body>
 </html>
