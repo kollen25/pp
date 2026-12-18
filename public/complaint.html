@@ -354,15 +354,7 @@ document.getElementById('complaintForm').addEventListener('submit', async functi
         const data = await response.json();
 
         if (response.ok) {
-            // Показываем сообщение об успехе
-            messageEl.textContent = 'Жалоба успешно отправлена на почту!';
-            messageEl.className = 'message success';
-            messageEl.style.display = 'block';
-            
-            setTimeout(()=>{
-            window.location.href='/'
-            },2000)
-            
+            window.location.href='/'   
             }
         } else {
             // Показываем ошибку от сервера
