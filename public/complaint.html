@@ -359,14 +359,10 @@ document.getElementById('complaintForm').addEventListener('submit', async functi
             messageEl.className = 'message success';
             messageEl.style.display = 'block';
             
-            // Очищаем форму
-            this.reset();
-            // Восстанавливаем автозаполненные поля
-            if (userData) {
-                ['surname','name','patronymic','phone','email'].forEach(id => {
-                    const el = document.getElementById(id);
-                    if (el && userData[id]) { el.value = userData[id]; el.readOnly = true; }
-                });
+            setTimeout(()=>{
+            window.location.href='/'
+            },2000)
+            
             }
         } else {
             // Показываем ошибку от сервера
