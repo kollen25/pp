@@ -3,18 +3,19 @@ const express = require('express');
 const jwt = require('jsonwebtoken');
 const nodemailer = require('nodemailer');
 const path = require('path');
-const multer = require('multer');
+const multer = require('multer'); // <-- Добавлено для обработки multipart/form-data
 const cookieParser = require('cookie-parser');
 const fs = require('fs');
 
 const app = express();
-const upload = multer();
+const upload = multer(); // Инициализация multer
 
 // Middleware
 app.use(express.static(path.join(__dirname, 'public')));
+app.use(express.static(path.join(__dirname, 'public/one')));
 app.use(express.json());
 app.use(cookieParser());
-app.use(upload.none());
+app.use(upload.none()); // <-- Важно: позволяет парсить FormData с файлами/текстом
 
 // Маршрут для отдачи статических изображений из папки public/images
 app.get('/images/:filename', (req, res) => {
@@ -38,6 +39,10 @@ app.get('/images/:filename', (req, res) => {
         
         switch(ext) {
             case '.png':  contentType = 'image/png'; break;
+            case '.jpg':
+            case '.jpeg': contentType = 'image/jpeg'; break;
+            case '.gif':  contentType = 'image/gif'; break;
+            case '.svg':  contentType = 'image/svg+xml'; break;
         }
         
         res.setHeader('Content-Type', contentType);
@@ -83,24 +88,28 @@ function authenticateToken(req, res, next) {
 
 // Регистрация пользователя (без БД — просто выдаём токен)
 app.post('/api/register', (req, res) => {
-    const { email, password, confirm } = req.body;
-    if (!email || !password || !confirm) return res.status(400).json({ message: 'Заполните все поля' });
+    const { surname, name, patronymic, phone, email, password, confirm } = req.body;
+    if (!surname || !name || !phone || !email || !password || !confirm) 
+        return res.status(400).json({ message: 'Заполните все поля' });
     if (password !== confirm) return res.status(400).json({ message: 'Пароли не совпадают' });
 
-    // ВОТ ЗДЕСЬ — внутри колбэка, где req существует:
-    const user = {
+    // Для демо-версии: любой пользователь регистрируется успешно
+    const user = { 
         id: Date.now().toString(),
-        surname: req.body.surname,
-        name: req.body.name,
-        patronymic: req.body.patronymic,
-        phone: req.body.phone,
-        email: email,
-        name: req.body.name
+        surname: surname,
+        name: name,
+        patronymic: patronymic || '',
+        phone: phone,
+        email: email
     };
 
     const token = jwt.sign(user, process.env.JWT_SECRET, { expiresIn: '7d' });
     res.cookie('token', token, { httpOnly: true, maxAge: 7 * 24 * 60 * 60 * 1000 });
-    res.json({ message: 'Регистрация успешна!', user: user });
+    
+    res.json({ 
+        message: 'Регистрация успешна!', 
+        user: user 
+    });
 });
 
 // Авторизация пользователя (без проверки пароля в БД)
@@ -118,7 +127,11 @@ app.post('/api/login', (req, res) => {
 
     const token = jwt.sign(user, process.env.JWT_SECRET, { expiresIn: '7d' });
     res.cookie('token', token, { httpOnly: true, maxAge: 7 * 24 * 60 * 60 * 1000 });
-    res.json({ message: 'Вход выполнен успешно' });
+    
+    res.json({ 
+        message: 'Вход выполнен успешно',
+        user: user 
+    });
 });
 
 // Выход из системы
@@ -131,7 +144,7 @@ app.post('/api/logout', (req, res) => {
 app.post('/api/send-complaint', async (req, res) => {
     if (!transporter) return res.status(500).json({ message: 'Сервис почты недоступен' });
 
-    const data = req.body;
+    const data = req.body; // Теперь данные приходят сюда
     
     let text = `НОВАЯ ЖАЛОБА ОТ ЗАСТРАХОВАННОГО ЛИЦА\n\n`;
     text += `Данные заявителя:\nФИО: ${data.surname} ${data.name} ${data.patronymic}\nТелефон: ${data.phone}\nEmail: ${data.email}\nПолис ОМС: ${data.policy}\nРегион: ${data.region}\nАдрес: ${data.address}\n\n`;
@@ -144,6 +157,7 @@ app.post('/api/send-complaint', async (req, res) => {
         text += `${data.requirements}\n`;
     }
     text += `\nСпособ получения ответа: ${data.answer_method === 'email' ? 'На электронную почту' : 'Заказным письмом'}\n`;
+
     const mailOptions = {
         from: `"РЕСО-Мед Жалобы" <${process.env.SMTP_USER}>`,
         to: process.env.ADMIN_EMAIL,
@@ -159,6 +173,7 @@ app.post('/api/send-complaint', async (req, res) => {
         res.status(500).json({ success: false, message: 'Ошибка при отправке письма' });
     }
 });
+
 // Маршруты страниц
 app.get('/', authenticateToken, (req, res) => {
     res.sendFile(path.join(__dirname, 'public', 'one.html'));
